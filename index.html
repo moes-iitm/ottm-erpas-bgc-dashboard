@@ -4,7 +4,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>OTTM-ERPAS-BGC | Extended-Range Ocean Carbon Forecast Dashboard</title>
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -548,7 +547,7 @@
 
 <script>
 const MANIFEST = {
-  "generated_utc": "2026-12-14 17:45 UTC",
+  "generated_utc": "2026-12-14 17:48 UTC",
   "ics": [
     {
       "id": "IC09122026",
@@ -1219,14 +1218,26 @@ function updateSeriesLabel() {
   else tsSeriesLabel.textContent = `${s.size} Series Selected`;
 }
 
+function ensurePlotly() {
+  if (window.Plotly) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.plot.ly/plotly-2.35.2.min.js";
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("Failed to load Plotly.js"));
+    document.head.appendChild(s);
+  });
+}
+
 async function renderTS() {
   const icObj = MANIFEST.ics.find(x => x.id === tsIC.value) || MANIFEST.ics.find(x => x.ts_json);
   if (!icObj || !icObj.ts_json) {
     tsGrid.innerHTML = '<div class="empty">No interactive time-series JSON found yet. Run export_timeseries_json.py on HPC.</div>';
     return;
   }
+  tsGrid.innerHTML = '<div class="empty">Loading interactive time series...</div>';
+  await ensurePlotly();
   if (!tsCache[icObj.id]) {
-    tsGrid.innerHTML = '<div class="empty">Loading interactive time series...</div>';
     const resp = await fetch(icObj.ts_json);
     tsCache[icObj.id] = await resp.json();
   }
