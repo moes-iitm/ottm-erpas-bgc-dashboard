@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OTTM-ERPAS-BGC | Extended-Range Ocean Carbon Forecast Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0f4c81;
+    --accent-soft: #e0eef9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .hidden { display: none !important; }
+  .top-nav {
+    background: #082947;
+    color: #ffffff;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .nav-brand {
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.6px;
+    color: #e0f2fe;
+    cursor: pointer;
+  }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e2e8f0;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-btn.active, .nav-btn:hover {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  .hero-banner-wrap {
+    max-width: 1100px;
+    margin: 22px auto 16px;
+    padding: 0 24px;
+  }
+  .hero-banner-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    border: 1px solid var(--border);
+  }
+  .hero-title-wrap {
+    max-width: 900px;
+    margin: 0 auto 20px;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .hero-title-wrap h1 {
+    margin: 0 0 12px;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #0b3559;
+    line-height: 1.3;
+  }
+  .hero-title-wrap p {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .latest-alert-wrap {
+    max-width: 900px;
+    margin: 0 auto 26px;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .latest-alert {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .latest-alert-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #0284c7;
+    margin-bottom: 4px;
+  }
+  .latest-alert-dates {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0c4a6e;
+    margin-bottom: 16px;
+  }
+  .alert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .btn-primary, .btn-secondary {
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 170px;
+  }
+  .btn-primary {
+    background: #0f4c81;
+    color: #ffffff;
+    border: 1.5px solid #0f4c81;
+    box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+  }
+  .btn-primary:hover { background: #0c3d68; }
+  .btn-secondary {
+    background: #ffffff;
+    color: #0f4c81;
+    border: 1.5px solid #0f4c81;
+  }
+  .btn-secondary:hover { background: #e0eef9; }
+  .info-sections {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 18px;
+  }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .info-card h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: var(--accent);
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 5px;
+  }
+  .info-card ul { margin: 6px 0 0; padding-left: 18px; }
+  .info-card a { color: var(--accent); }
+  .controls-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 190px;
+  }
+  .ctrl-group label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+  .ctrl-group select, .ms-btn {
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+  }
+  .ms-wrap { position: relative; min-width: 240px; }
+  .ms-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .ms-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 280px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    padding: 8px 10px;
+    z-index: 40;
+  }
+  .ms-menu.open { display: block; }
+  .ms-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 4px;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .ms-actions {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+  }
+  .ms-actions button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+  main {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+  }
+  .card-title { font-size: 0.92rem; font-weight: 700; }
+  .badges { display: flex; gap: 6px; flex-shrink: 0; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .badge.src { background: #dbeafe; color: #1e40af; }
+  .card-img-wrap { padding: 10px; text-align: center; cursor: zoom-in; background: #ffffff; }
+  .card-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .compare-toolbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .slot-controls {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .slot-controls select {
+    width: 100%;
+    padding: 5px 7px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #fff;
+  }
+  .slot-head {
+    padding: 8px 12px;
+    background: #0b3559;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .slot-remove {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #fff;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .slot-remove:hover { background: #dc2626; }
+  .slot-canvas-wrap {
+    padding: 10px;
+    text-align: center;
+    background: #ffffff;
+    cursor: zoom-in;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slot-canvas-wrap canvas, .slot-canvas-wrap img { max-width: 100%; height: auto; display: block; }
+  .ts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .ts-grid.single { grid-template-columns: 1fr; }
+  .ts-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .ts-plot { width: 100%; height: 290px; }
+  .ts-grid.single .ts-plot { height: 500px; }
+  .empty {
+    background: #ffffff;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    grid-column: 1 / -1;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 12px 20px 28px;
+  }
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.9);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 6px; background: #ffffff; }
+  .lightbox-close {
+    position: fixed;
+    top: 14px;
+    right: 22px;
+    font-size: 2rem;
+    color: #ffffff;
+    cursor: pointer;
+    line-height: 1;
+  }
+  @media (max-width: 1024px) {
+    .grid, .ts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .grid, .ts-grid { grid-template-columns: 1fr; }
+    .ctrl-group { min-width: 140px; flex: 1; }
+  }
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <span class="nav-brand" id="nav-brand">OTTM-ERPAS-BGC</span>
+  <div class="nav-links">
+    <button class="nav-btn active" id="btn-nav-home" type="button">Home</button>
+    <button class="nav-btn" id="btn-nav-forecast" type="button">View Forecast</button>
+    <button class="nav-btn" id="btn-nav-compare" type="button">Custom Comparison</button>
+    <button class="nav-btn" id="btn-nav-ts" type="button">Time Series</button>
+  </div>
+</nav>
+
+<div id="view-landing">
+  <div class="hero-banner-wrap">
+    <img src="assets/banner.png" alt="OTTM-ERPAS-BGC Coupled Forecast System Banner" />
+  </div>
+  <div class="hero-title-wrap">
+    <h1>Experimental Extended-Range Forecasts of<br />Surface Ocean Carbon Variables</h1>
+    <p>Four-Week Outlook Maps of<br />pCO₂, pH and Sea–Air CO₂ Fluxes</p>
+  </div>
+
+  <div class="latest-alert-wrap">
+    <div class="latest-alert">
+      <div class="latest-alert-label">Latest Forecast Available:</div>
+      <div class="latest-alert-dates" id="latest-dates">&mdash;</div>
+      <div class="alert-actions">
+        <button class="btn-primary" id="btn-view-forecast" type="button">View Forecast</button>
+        <button class="btn-secondary" id="btn-view-compare" type="button">Custom Comparison</button>
+        <button class="btn-secondary" id="btn-view-ts" type="button">Time Series</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="info-sections">
+    <div class="info-card">
+      <h2>Reference</h2>
+      <p>
+        Tanvi Desai, V. Valsala*, Mandal, R., Ganga Bhavani, I. V., Deshpande, A., Chakraborty, K., Joseph, S., and Sahai,
+        <em>Assessing the skill of a biogeochemical model tailored to a global coupled forecasting system: a case study for the Bay of Bengal carbon cycle</em>,
+        Journal of Operational Oceanography, 1–17,
+        <a href="https://doi.org/10.1080/1755876X.2026.2724745" target="_blank" rel="noopener">https://doi.org/10.1080/1755876X.2026.2724745</a>
+      </p>
+    </div>
+    <div class="info-card">
+      <h2>Team</h2>
+      <ul>
+        <li>Ms. Tanvi Desai (model simulations)</li>
+        <li>Dr. Musaid P. P. (post-processing)</li>
+        <li>Dr. Raju Mandal (ocean forecast inputs)</li>
+        <li>Dr. Vinu Valsala (OTTM-ERPAS-BGC supervision)</li>
+        <li>Dr. Susmitha Joseph (ERPAS forecast supervision)</li>
+        <li>Mr. Jeelani and Arka HPC team (computational support)</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    &copy; IITM Pune &bull; Dashboard updated: <span id="gen-time"></span>
+  </footer>
+</div>
+
+<div id="view-forecast" class="hidden">
+  <section class="controls-bar">
+    <div class="ctrl-group">
+      <label for="sel-ic">Initial Condition (IC)</label>
+      <select id="sel-ic"></select>
+    </div>
+    <div class="ctrl-group" id="grp-source">
+      <label for="sel-source">Experiment / Source</label>
+      <select id="sel-source"></select>
+    </div>
+    <div class="ctrl-group">
+      <label for="sel-cat">Figure Category</label>
+      <select id="sel-cat"></select>
+    </div>
+    <div class="ctrl-group">
+      <label for="sel-var">Variable</label>
+      <select id="sel-var"></select>
+    </div>
+  </section>
+
+  <main>
+    <div class="grid" id="fig-grid"></div>
+  </main>
+</div>
+
+<div id="view-compare" class="hidden">
+  <section class="compare-toolbar">
+    <div>
+      <strong>Custom Subplot &amp; Forecast Comparison</strong>
+      <span style="color: var(--muted); font-size: 0.86rem; margin-left: 8px;">Add up to 3 figures per row and pick any IC, OTTM/CMEMS figure, or individual subplot.</span>
+    </div>
+    <button class="btn-primary" id="btn-add-slot" type="button">+ Add Plot Space</button>
+  </section>
+  <main>
+    <div class="grid" id="compare-grid"></div>
+  </main>
+</div>
+
+<div id="view-ts" class="hidden">
+  <section class="controls-bar">
+    <div class="ctrl-group">
+      <label for="ts-ic">Initial Condition (IC)</label>
+      <select id="ts-ic"></select>
+    </div>
+    <div class="ctrl-group">
+      <label for="ts-var">Variable</label>
+      <select id="ts-var">
+        <option value="pco2">Surface Ocean pCO₂</option>
+        <option value="ph">Surface Ocean pH</option>
+        <option value="flux">Air-Sea CO₂ Flux</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="ts-region">Region</label>
+      <select id="ts-region">
+        <option value="all">All 13 Regions</option>
+      </select>
+    </div>
+    <div class="ctrl-group ms-wrap">
+      <label>Series Selection</label>
+      <button class="ms-btn" id="ts-series-btn" type="button">
+        <span id="ts-series-label">All Series Selected</span>
+        <span>&#9662;</span>
+      </button>
+      <div class="ms-menu" id="ts-series-menu">
+        <div class="ms-actions">
+          <button type="button" id="ts-sel-all">Select All</button>
+          <button type="button" id="ts-sel-clear">Clear</button>
+        </div>
+        <label class="ms-item"><input type="checkbox" value="clim" checked /> 2026 Climatology</label>
+        <label class="ms-item"><input type="checkbox" value="mean" checked /> Ensemble Mean</label>
+        <label class="ms-item"><input type="checkbox" value="members" checked /> Ensemble Members (18)</label>
+        <label class="ms-item"><input type="checkbox" value="cmems" checked /> CMEMS Forecast</label>
+      </div>
+    </div>
+  </section>
+  <main>
+    <div class="ts-grid" id="ts-grid"></div>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <span class="lightbox-close" id="lb-close">&times;</span>
+  <img id="lb-img" src="" alt="Enlarged forecast figure" />
+</div>
+
+<script>
+const MANIFEST = {
+  "generated_utc": "2026-12-14 17:18 UTC",
+  "ics": [
+    {
+      "id": "IC09122026",
+      "label": "IC 09122026 (09 Dec 2026)",
+      "window": "09 Dec 2026 - 06 Jan 2027",
+      "ts_json": "figures/IC09122026/timeseries_data.json",
+      "items": [
+        {
+          "file": "cmems_global_4x2_pco2.png",
+          "path": "figures/IC09122026/cmems_global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "global_4x2_cmems",
+          "var": "pco2",
+          "title": "CMEMS Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "cmems_global_4x2_ph.png",
+          "path": "figures/IC09122026/cmems_global_4x2_ph.png",
+          "source": "Standard",
+          "category": "global_4x2_cmems",
+          "var": "ph",
+          "title": "CMEMS Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "cmems_indian_ocean_4x2_pco2.png",
+          "path": "figures/IC09122026/cmems_indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "io_4x2_cmems",
+          "var": "pco2",
+          "title": "CMEMS Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "cmems_indian_ocean_4x2_ph.png",
+          "path": "figures/IC09122026/cmems_indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "io_4x2_cmems",
+          "var": "ph",
+          "title": "CMEMS Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "global_4x2_flux.png",
+          "path": "figures/IC09122026/global_4x2_flux.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "flux",
+          "title": "OTTM Global 4\u00d72 \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "global_4x2_pco2.png",
+          "path": "figures/IC09122026/global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "pco2",
+          "title": "OTTM Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "global_4x2_ph.png",
+          "path": "figures/IC09122026/global_4x2_ph.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "ph",
+          "title": "OTTM Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "indian_ocean_4x2_flux.png",
+          "path": "figures/IC09122026/indian_ocean_4x2_flux.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "flux",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "indian_ocean_4x2_pco2.png",
+          "path": "figures/IC09122026/indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "pco2",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "indian_ocean_4x2_ph.png",
+          "path": "figures/IC09122026/indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "ph",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_flux.png",
+          "path": "figures/IC09122026/indian_ocean_bars_2x2_flux.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "flux",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_pco2.png",
+          "path": "figures/IC09122026/indian_ocean_bars_2x2_pco2.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "pco2",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_ph.png",
+          "path": "figures/IC09122026/indian_ocean_bars_2x2_ph.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "ph",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_flux.png",
+          "path": "figures/IC09122026/prob_daily_mean_4x2_global_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_pco2.png",
+          "path": "figures/IC09122026/prob_daily_mean_4x2_global_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_ph.png",
+          "path": "figures/IC09122026/prob_daily_mean_4x2_global_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_flux.png",
+          "path": "figures/IC09122026/prob_daily_mean_4x2_indian_ocean_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_pco2.png",
+          "path": "figures/IC09122026/prob_daily_mean_4x2_indian_ocean_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_ph.png",
+          "path": "figures/IC09122026/prob_daily_mean_4x2_indian_ocean_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_global_4x2_flux.png",
+          "path": "figures/IC09122026/prob_global_4x2_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_global_4x2_pco2.png",
+          "path": "figures/IC09122026/prob_global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_global_4x2_ph.png",
+          "path": "figures/IC09122026/prob_global_4x2_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_flux.png",
+          "path": "figures/IC09122026/prob_indian_ocean_4x2_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_pco2.png",
+          "path": "figures/IC09122026/prob_indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_ph.png",
+          "path": "figures/IC09122026/prob_indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        }
+      ]
+    },
+    {
+      "id": "IC02122026",
+      "label": "IC 02122026 (02 Dec 2026)",
+      "window": "02 Dec 2026 - 30 Dec 2026",
+      "ts_json": "figures/IC02122026/timeseries_data.json",
+      "items": [
+        {
+          "file": "cmems_global_4x2_pco2.png",
+          "path": "figures/IC02122026/cmems_global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "global_4x2_cmems",
+          "var": "pco2",
+          "title": "CMEMS Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "cmems_global_4x2_ph.png",
+          "path": "figures/IC02122026/cmems_global_4x2_ph.png",
+          "source": "Standard",
+          "category": "global_4x2_cmems",
+          "var": "ph",
+          "title": "CMEMS Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "cmems_indian_ocean_4x2_pco2.png",
+          "path": "figures/IC02122026/cmems_indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "io_4x2_cmems",
+          "var": "pco2",
+          "title": "CMEMS Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "cmems_indian_ocean_4x2_ph.png",
+          "path": "figures/IC02122026/cmems_indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "io_4x2_cmems",
+          "var": "ph",
+          "title": "CMEMS Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "global_4x2_flux.png",
+          "path": "figures/IC02122026/global_4x2_flux.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "flux",
+          "title": "OTTM Global 4\u00d72 \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "global_4x2_pco2.png",
+          "path": "figures/IC02122026/global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "pco2",
+          "title": "OTTM Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "global_4x2_ph.png",
+          "path": "figures/IC02122026/global_4x2_ph.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "ph",
+          "title": "OTTM Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "indian_ocean_4x2_flux.png",
+          "path": "figures/IC02122026/indian_ocean_4x2_flux.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "flux",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "indian_ocean_4x2_pco2.png",
+          "path": "figures/IC02122026/indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "pco2",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "indian_ocean_4x2_ph.png",
+          "path": "figures/IC02122026/indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "ph",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_flux.png",
+          "path": "figures/IC02122026/indian_ocean_bars_2x2_flux.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "flux",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_pco2.png",
+          "path": "figures/IC02122026/indian_ocean_bars_2x2_pco2.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "pco2",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_ph.png",
+          "path": "figures/IC02122026/indian_ocean_bars_2x2_ph.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "ph",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_flux.png",
+          "path": "figures/IC02122026/prob_daily_mean_4x2_global_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_pco2.png",
+          "path": "figures/IC02122026/prob_daily_mean_4x2_global_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_ph.png",
+          "path": "figures/IC02122026/prob_daily_mean_4x2_global_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_flux.png",
+          "path": "figures/IC02122026/prob_daily_mean_4x2_indian_ocean_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_pco2.png",
+          "path": "figures/IC02122026/prob_daily_mean_4x2_indian_ocean_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_ph.png",
+          "path": "figures/IC02122026/prob_daily_mean_4x2_indian_ocean_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_global_4x2_flux.png",
+          "path": "figures/IC02122026/prob_global_4x2_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_global_4x2_pco2.png",
+          "path": "figures/IC02122026/prob_global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_global_4x2_ph.png",
+          "path": "figures/IC02122026/prob_global_4x2_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_flux.png",
+          "path": "figures/IC02122026/prob_indian_ocean_4x2_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_pco2.png",
+          "path": "figures/IC02122026/prob_indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_ph.png",
+          "path": "figures/IC02122026/prob_indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        }
+      ]
+    },
+    {
+      "id": "IC25112026",
+      "label": "IC 25112026 (25 Nov 2026)",
+      "window": "25 Nov 2026 - 23 Dec 2026",
+      "ts_json": "figures/IC25112026/timeseries_data.json",
+      "items": [
+        {
+          "file": "cmems_global_4x2_pco2.png",
+          "path": "figures/IC25112026/cmems_global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "global_4x2_cmems",
+          "var": "pco2",
+          "title": "CMEMS Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "cmems_global_4x2_ph.png",
+          "path": "figures/IC25112026/cmems_global_4x2_ph.png",
+          "source": "Standard",
+          "category": "global_4x2_cmems",
+          "var": "ph",
+          "title": "CMEMS Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "cmems_indian_ocean_4x2_pco2.png",
+          "path": "figures/IC25112026/cmems_indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "io_4x2_cmems",
+          "var": "pco2",
+          "title": "CMEMS Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "cmems_indian_ocean_4x2_ph.png",
+          "path": "figures/IC25112026/cmems_indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "io_4x2_cmems",
+          "var": "ph",
+          "title": "CMEMS Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "global_4x2_flux.png",
+          "path": "figures/IC25112026/global_4x2_flux.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "flux",
+          "title": "OTTM Global 4\u00d72 \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "global_4x2_pco2.png",
+          "path": "figures/IC25112026/global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "pco2",
+          "title": "OTTM Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "global_4x2_ph.png",
+          "path": "figures/IC25112026/global_4x2_ph.png",
+          "source": "Standard",
+          "category": "global_4x2_ottm",
+          "var": "ph",
+          "title": "OTTM Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "indian_ocean_4x2_flux.png",
+          "path": "figures/IC25112026/indian_ocean_4x2_flux.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "flux",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "indian_ocean_4x2_pco2.png",
+          "path": "figures/IC25112026/indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "pco2",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "indian_ocean_4x2_ph.png",
+          "path": "figures/IC25112026/indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "io_4x2_ottm",
+          "var": "ph",
+          "title": "OTTM Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_flux.png",
+          "path": "figures/IC25112026/indian_ocean_bars_2x2_flux.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "flux",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_pco2.png",
+          "path": "figures/IC25112026/indian_ocean_bars_2x2_pco2.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "pco2",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "indian_ocean_bars_2x2_ph.png",
+          "path": "figures/IC25112026/indian_ocean_bars_2x2_ph.png",
+          "source": "Standard",
+          "category": "io_bars",
+          "var": "ph",
+          "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_flux.png",
+          "path": "figures/IC25112026/prob_daily_mean_4x2_global_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_pco2.png",
+          "path": "figures/IC25112026/prob_daily_mean_4x2_global_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_daily_mean_4x2_global_ph.png",
+          "path": "figures/IC25112026/prob_daily_mean_4x2_global_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_flux.png",
+          "path": "figures/IC25112026/prob_daily_mean_4x2_indian_ocean_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_pco2.png",
+          "path": "figures/IC25112026/prob_daily_mean_4x2_indian_ocean_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_daily_mean_4x2_indian_ocean_ph.png",
+          "path": "figures/IC25112026/prob_daily_mean_4x2_indian_ocean_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_global_4x2_flux.png",
+          "path": "figures/IC25112026/prob_global_4x2_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_global_4x2_pco2.png",
+          "path": "figures/IC25112026/prob_global_4x2_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_global_4x2_ph.png",
+          "path": "figures/IC25112026/prob_global_4x2_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Global Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_flux.png",
+          "path": "figures/IC25112026/prob_indian_ocean_4x2_flux.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "flux",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Air-Sea CO\u2082 Flux"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_pco2.png",
+          "path": "figures/IC25112026/prob_indian_ocean_4x2_pco2.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "pco2",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "prob_indian_ocean_4x2_ph.png",
+          "path": "figures/IC25112026/prob_indian_ocean_4x2_ph.png",
+          "source": "Standard",
+          "category": "prob_p90",
+          "var": "ph",
+          "title": "Indian Ocean P90 Exceedance Probability (4\u00d72) \u2014 Surface Ocean pH"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "key": "io_4x2_ottm",
+      "label": "Indian Ocean 4\u00d72 Maps (OTTM)"
+    },
+    {
+      "key": "io_4x2_cmems",
+      "label": "Indian Ocean 4\u00d72 Maps (CMEMS)"
+    },
+    {
+      "key": "global_4x2_ottm",
+      "label": "Global 4\u00d72 Maps (OTTM)"
+    },
+    {
+      "key": "global_4x2_cmems",
+      "label": "Global 4\u00d72 Maps (CMEMS)"
+    },
+    {
+      "key": "io_bars",
+      "label": "Indian Ocean Regional Bars (2\u00d72)"
+    },
+    {
+      "key": "prob_p90",
+      "label": "Exceedance Probability (>P90, 4\u00d72)"
+    }
+  ],
+  "variables": [
+    {
+      "key": "pco2",
+      "label": "Surface Ocean pCO\u2082"
+    },
+    {
+      "key": "ph",
+      "label": "Surface Ocean pH"
+    },
+    {
+      "key": "flux",
+      "label": "Air-Sea CO\u2082 Flux"
+    }
+  ],
+  "sources": [
+    "Standard"
+  ]
+};
+const CMEMS_CATS = new Set(["io_4x2_cmems", "global_4x2_cmems"]);
+
+const viewLanding = document.getElementById("view-landing");
+const viewForecast = document.getElementById("view-forecast");
+const viewCompare = document.getElementById("view-compare");
+const viewTS = document.getElementById("view-ts");
+const btnNavHome = document.getElementById("btn-nav-home");
+const btnNavForecast = document.getElementById("btn-nav-forecast");
+const btnNavCompare = document.getElementById("btn-nav-compare");
+const btnNavTS = document.getElementById("btn-nav-ts");
+const selIC = document.getElementById("sel-ic");
+const selSrc = document.getElementById("sel-source");
+const grpSrc = document.getElementById("grp-source");
+const selCat = document.getElementById("sel-cat");
+const selVar = document.getElementById("sel-var");
+const grid = document.getElementById("fig-grid");
+const compareGrid = document.getElementById("compare-grid");
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lb-img");
+document.getElementById("gen-time").textContent = MANIFEST.generated_utc;
+
+function showView(name) {
+  viewLanding.classList.toggle("hidden", name !== "landing");
+  viewForecast.classList.toggle("hidden", name !== "forecast");
+  viewCompare.classList.toggle("hidden", name !== "compare");
+  viewTS.classList.toggle("hidden", name !== "ts");
+  btnNavHome.classList.toggle("active", name === "landing");
+  btnNavForecast.classList.toggle("active", name === "forecast");
+  btnNavCompare.classList.toggle("active", name === "compare");
+  btnNavTS.classList.toggle("active", name === "ts");
+  if (name === "forecast") render();
+  if (name === "compare" && compareSlots.length === 0) {
+    addCompareSlot();
+    addCompareSlot();
+  }
+  if (name === "ts") renderTS();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initControls() {
+  if (MANIFEST.ics.length > 0) {
+    document.getElementById("latest-dates").textContent = MANIFEST.ics[0].window;
+  }
+
+  MANIFEST.ics.forEach(ic => {
+    const opt = document.createElement("option");
+    opt.value = ic.id;
+    opt.textContent = ic.label;
+    selIC.appendChild(opt);
+    if (ic.ts_json) {
+      const optTs = opt.cloneNode(true);
+      document.getElementById("ts-ic").appendChild(optTs);
+    }
+  });
+
+  if (MANIFEST.sources.length <= 1) grpSrc.style.display = "none";
+  MANIFEST.sources.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    selSrc.appendChild(opt);
+  });
+
+  // Forecast page excludes CMEMS categories (CMEMS is enabled only in Custom Comparison)
+  MANIFEST.categories.filter(c => !CMEMS_CATS.has(c.key)).forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.key;
+    opt.textContent = c.label;
+    selCat.appendChild(opt);
+  });
+
+  const allVar = document.createElement("option");
+  allVar.value = "all";
+  allVar.textContent = "All Variables";
+  selVar.appendChild(allVar);
+  MANIFEST.variables.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v.key;
+    opt.textContent = v.label;
+    selVar.appendChild(opt);
+  });
+}
+
+function render() {
+  const icObj = MANIFEST.ics.find(x => x.id === selIC.value) || MANIFEST.ics[0];
+  if (!icObj) {
+    grid.innerHTML = '<div class="empty">No forecast IC folders found yet.</div>';
+    return;
+  }
+
+  const srcVal = MANIFEST.sources.length > 1 ? selSrc.value : (MANIFEST.sources[0] || "Standard");
+  const catVal = selCat.value;
+  const varVal = selVar.value;
+
+  const filtered = icObj.items.filter(item =>
+    (item.source === srcVal) &&
+    !CMEMS_CATS.has(item.category) &&
+    (item.category === catVal) &&
+    (varVal === "all" || item.var === varVal)
+  );
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty">No figures match the selected filters for this IC.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => `
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title">${item.title}</span>
+        <div class="badges">
+          ${item.source !== "Standard" ? `<span class="badge src">${item.source}</span>` : ""}
+          <span class="badge">${item.var.toUpperCase()}</span>
+        </div>
+      </div>
+      <div class="card-img-wrap" data-src="${item.path}">
+        <img src="${item.path}" alt="${item.title}" loading="lazy" />
+      </div>
+    </article>
+  `).join("");
+
+  grid.querySelectorAll(".card-img-wrap").forEach(el => {
+    el.addEventListener("click", () => {
+      lbImg.src = el.dataset.src;
+      lb.classList.add("open");
+    });
+  });
+}
+
+// --- Custom Comparison Page with Subplot Cropping ---
+let compareSlots = [];
+let nextSlotId = 1;
+
+function getSubplotsForCategory(catKey) {
+  const base = [{ key: "full", label: "Full Figure" }];
+  if (catKey.includes("4x2") || catKey === "prob_p90") {
+    for (let w = 1; w <= 4; w++) {
+      base.push({ key: `w${w}_c0`, label: `Week ${w} — Col 1 (Fcst / Actual)` });
+      base.push({ key: `w${w}_c1`, label: `Week ${w} — Col 2 (Anomaly)` });
+      base.push({ key: `w${w}_both`, label: `Week ${w} — Both Columns` });
+    }
+  } else if (catKey === "io_bars") {
+    base.push(
+      { key: "bar_0", label: "(a) Arabian Sea" },
+      { key: "bar_1", label: "(b) Bay of Bengal" },
+      { key: "bar_2", label: "(c) Equatorial Indian Ocean" },
+      { key: "bar_3", label: "(d) Southern Indian Ocean" }
+    );
+  }
+  return base;
+}
+
+function getCropRect(catKey, subKey, w, h) {
+  if (subKey === "full") return [0, 0, 1, 1];
+  if (subKey.startsWith("w")) {
+    const m = /^w(\d+)_(c0|c1|both)$/.exec(subKey);
+    if (!m) return [0, 0, 1, 1];
+    const wk = parseInt(m[1], 10) - 1;
+    const isTwoRow = (h / w) < 0.72;
+    if (isTwoRow && wk >= 2) return null;
+    const y0 = isTwoRow ? (0.09 + wk * 0.39) : (0.065 + wk * 0.212);
+    const ch = isTwoRow ? 0.40 : 0.215;
+    if (m[2] === "c0") return [0.01, y0, 0.50, ch];
+    if (m[2] === "c1") return [0.49, y0, 0.50, ch];
+    return [0.01, y0, 0.98, ch];
+  }
+  if (subKey.startsWith("bar_")) {
+    const idx = parseInt(subKey.split("_")[1], 10);
+    const r = Math.floor(idx / 2), c = idx % 2;
+    return [c === 0 ? 0.01 : 0.49, r === 0 ? 0.06 : 0.51, 0.50, r === 0 ? 0.47 : 0.48];
+  }
+  return [0, 0, 1, 1];
+}
+
+function addCompareSlot() {
+  const defaultIC = MANIFEST.ics[0] ? MANIFEST.ics[0].id : "";
+  const defaultCat = MANIFEST.categories[0] ? MANIFEST.categories[0].key : "io_4x2_ottm";
+  const defaultVar = MANIFEST.variables[0] ? MANIFEST.variables[0].key : "pco2";
+  compareSlots.push({ id: nextSlotId++, ic: defaultIC, cat: defaultCat, varKey: defaultVar, sub: "full" });
+  renderCompare();
+}
+
+function renderCompare() {
+  if (compareSlots.length === 0) {
+    compareGrid.innerHTML = '<div class="empty">Click "+ Add Plot Space" above to compare figures or subplots.</div>';
+    return;
+  }
+  compareGrid.innerHTML = compareSlots.map((slot, idx) => {
+    const icOpts = MANIFEST.ics.map(ic => `<option value="${ic.id}" ${ic.id === slot.ic ? "selected" : ""}>${ic.label}</option>`).join("");
+    const catOpts = MANIFEST.categories.map(c => `<option value="${c.key}" ${c.key === slot.cat ? "selected" : ""}>${c.label}</option>`).join("");
+    const varOpts = MANIFEST.variables.filter(v => v.key !== "general").map(v => `<option value="${v.key}" ${v.key === slot.varKey ? "selected" : ""}>${v.label}</option>`).join("");
+    const subs = getSubplotsForCategory(slot.cat);
+    if (!subs.some(s => s.key === slot.sub)) slot.sub = "full";
+    const subOpts = subs.map(s => `<option value="${s.key}" ${s.key === slot.sub ? "selected" : ""}>${s.label}</option>`).join("");
+
+    return `
+      <article class="card" data-slot-id="${slot.id}">
+        <div class="slot-head">
+          <span>Plot Space ${idx + 1}</span>
+          <button class="slot-remove" type="button" data-remove="${slot.id}">&times;</button>
+        </div>
+        <div class="slot-controls">
+          <select data-field="ic">${icOpts}</select>
+          <select data-field="cat">${catOpts}</select>
+          <select data-field="varKey">${varOpts}</select>
+          <select data-field="sub">${subOpts}</select>
+        </div>
+        <div class="slot-canvas-wrap" id="slot-view-${slot.id}">Loading...</div>
+      </article>
+    `;
+  }).join("");
+
+  compareSlots.forEach(slot => {
+    const card = compareGrid.querySelector(`[data-slot-id="${slot.id}"]`);
+    card.querySelectorAll("select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        slot[sel.dataset.field] = sel.value;
+        if (sel.dataset.field === "cat") slot.sub = "full";
+        renderCompare();
+      });
+    });
+    card.querySelector("[data-remove]").addEventListener("click", () => {
+      compareSlots = compareSlots.filter(s => s.id !== slot.id);
+      renderCompare();
+    });
+    drawSlotContent(slot);
+  });
+}
+
+function drawSlotContent(slot) {
+  const wrap = document.getElementById(`slot-view-${slot.id}`);
+  const icObj = MANIFEST.ics.find(x => x.id === slot.ic);
+  const item = icObj ? icObj.items.find(it => it.category === slot.cat && it.var === slot.varKey) : null;
+  if (!item) {
+    wrap.textContent = "Figure not available for this selection.";
+    return;
+  }
+  if (slot.sub === "full") {
+    wrap.innerHTML = `<img src="${item.path}" alt="${item.title}" />`;
+    wrap.onclick = () => { lbImg.src = item.path; lb.classList.add("open"); };
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    const rect = getCropRect(slot.cat, slot.sub, img.naturalWidth, img.naturalHeight);
+    if (!rect) {
+      wrap.textContent = "Selected week is not available in this figure.";
+      wrap.onclick = null;
+      return;
+    }
+    const [rx, ry, rw, rh] = rect;
+    const sx = Math.round(rx * img.naturalWidth);
+    const sy = Math.round(ry * img.naturalHeight);
+    const sw = Math.round(rw * img.naturalWidth);
+    const sh = Math.round(rh * img.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = sw;
+    canvas.height = sh;
+    canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    wrap.innerHTML = "";
+    wrap.appendChild(canvas);
+    wrap.onclick = () => { lbImg.src = canvas.toDataURL("image/png"); lb.classList.add("open"); };
+  };
+  img.src = item.path;
+}
+
+// --- Interactive Time Series Page ---
+const tsIC = document.getElementById("ts-ic");
+const tsVar = document.getElementById("ts-var");
+const tsRegion = document.getElementById("ts-region");
+const tsGrid = document.getElementById("ts-grid");
+const tsSeriesBtn = document.getElementById("ts-series-btn");
+const tsSeriesMenu = document.getElementById("ts-series-menu");
+const tsSeriesLabel = document.getElementById("ts-series-label");
+const tsCache = {};
+const PHYS_COLORS = {
+  nsasfer: "#8ecae6", nsasfer_sc: "#f4a261", nsaszc: "#90be6d",
+  nsaszc_sc: "#c77dff", sasfer: "#f28482", saszc: "#4ecdc4"
+};
+const MEM_DASH = { c00: "dot", p01: "dash", p20: "longdash" };
+
+function getSelectedSeries() {
+  return new Set(Array.from(tsSeriesMenu.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value));
+}
+
+function updateSeriesLabel() {
+  const s = getSelectedSeries();
+  if (s.size === 4) tsSeriesLabel.textContent = "All Series Selected";
+  else if (s.size === 0) tsSeriesLabel.textContent = "No Series Selected";
+  else tsSeriesLabel.textContent = `${s.size} Series Selected`;
+}
+
+async function renderTS() {
+  const icObj = MANIFEST.ics.find(x => x.id === tsIC.value) || MANIFEST.ics.find(x => x.ts_json);
+  if (!icObj || !icObj.ts_json) {
+    tsGrid.innerHTML = '<div class="empty">No interactive time-series JSON found yet. Run export_timeseries_json.py on HPC.</div>';
+    return;
+  }
+  if (!tsCache[icObj.id]) {
+    tsGrid.innerHTML = '<div class="empty">Loading interactive time series...</div>';
+    const resp = await fetch(icObj.ts_json);
+    tsCache[icObj.id] = await resp.json();
+  }
+  const data = tsCache[icObj.id];
+  if (tsRegion.options.length <= 1) {
+    data.regions.forEach((r, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = r;
+      tsRegion.appendChild(opt);
+    });
+  }
+
+  const vkey = tsVar.value;
+  const vdata = data.variables[vkey];
+  if (!vdata) {
+    tsGrid.innerHTML = '<div class="empty">Variable not found in time-series JSON.</div>';
+    return;
+  }
+
+  const selected = getSelectedSeries();
+  const regIndices = tsRegion.value === "all" ? data.regions.map((_, i) => i) : [parseInt(tsRegion.value, 10)];
+  tsGrid.classList.toggle("single", regIndices.length === 1);
+
+  tsGrid.innerHTML = regIndices.map(ri => `<div class="ts-card"><div class="ts-plot" id="ts-plot-${ri}"></div></div>`).join("");
+
+  regIndices.forEach(ri => {
+    const traces = [];
+    if (selected.has("members")) {
+      vdata.members.forEach((m, mi) => {
+        traces.push({
+          x: data.dates,
+          y: m.values[ri],
+          name: m.id,
+          legendgroup: "members",
+          mode: "lines",
+          line: { color: PHYS_COLORS[m.phys] || "#94a3b8", width: 1.1, dash: MEM_DASH[m.mem] || "solid" },
+          opacity: 0.78,
+          showlegend: regIndices.length === 1 && mi < 18,
+        });
+      });
+    }
+    if (selected.has("clim")) {
+      traces.push({
+        x: data.dates,
+        y: vdata.climatology[ri],
+        name: "2026 Climatology",
+        mode: "lines",
+        line: { color: "#1f77b4", width: 2.1, dash: "dashdot" },
+      });
+    }
+    if (selected.has("mean")) {
+      traces.push({
+        x: data.dates,
+        y: vdata.ensemble_mean[ri],
+        name: "Ensemble Mean",
+        mode: "lines",
+        line: { color: "#000000", width: 2.6 },
+      });
+    }
+    if (selected.has("cmems") && vdata.cmems) {
+      traces.push({
+        x: data.dates,
+        y: vdata.cmems[ri],
+        name: "CMEMS Forecast",
+        mode: "lines",
+        line: { color: "#d62728", width: 2.3 },
+      });
+    }
+    const layout = {
+      title: { text: data.regions[ri], font: { size: 13 } },
+      margin: { l: 52, r: 16, t: 34, b: 36 },
+      yaxis: { title: { text: vdata.unit, font: { size: 11 } }, gridcolor: "#e2e8f0" },
+      xaxis: { gridcolor: "#e2e8f0", tickangle: -20, nticks: 6 },
+      showlegend: regIndices.length === 1,
+      paper_bgcolor: "#ffffff",
+      plot_bgcolor: "#ffffff",
+      hovermode: "x unified",
+    };
+    Plotly.newPlot(`ts-plot-${ri}`, traces, layout, { responsive: true, displayModeBar: regIndices.length === 1 });
+  });
+}
+
+[selIC, selSrc, selCat, selVar].forEach(el => el.addEventListener("change", render));
+[tsIC, tsVar, tsRegion].forEach(el => el.addEventListener("change", renderTS));
+tsSeriesBtn.addEventListener("click", e => { e.stopPropagation(); tsSeriesMenu.classList.toggle("open"); });
+document.addEventListener("click", e => { if (!tsSeriesMenu.contains(e.target) && e.target !== tsSeriesBtn) tsSeriesMenu.classList.remove("open"); });
+tsSeriesMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener("change", () => { updateSeriesLabel(); renderTS(); }));
+document.getElementById("ts-sel-all").addEventListener("click", () => {
+  tsSeriesMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+  updateSeriesLabel(); renderTS();
+});
+document.getElementById("ts-sel-clear").addEventListener("click", () => {
+  tsSeriesMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+  updateSeriesLabel(); renderTS();
+});
+
+btnNavHome.addEventListener("click", () => showView("landing"));
+document.getElementById("nav-brand").addEventListener("click", () => showView("landing"));
+btnNavForecast.addEventListener("click", () => showView("forecast"));
+btnNavCompare.addEventListener("click", () => showView("compare"));
+btnNavTS.addEventListener("click", () => showView("ts"));
+document.getElementById("btn-view-forecast").addEventListener("click", () => showView("forecast"));
+document.getElementById("btn-view-compare").addEventListener("click", () => showView("compare"));
+document.getElementById("btn-view-ts").addEventListener("click", () => showView("ts"));
+document.getElementById("btn-add-slot").addEventListener("click", addCompareSlot);
+document.getElementById("lb-close").addEventListener("click", () => lb.classList.remove("open"));
+lb.addEventListener("click", e => { if (e.target === lb) lb.classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+initControls();
+</script>
+</body>
+</html>
