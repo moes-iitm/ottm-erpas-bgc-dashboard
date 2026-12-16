@@ -355,6 +355,53 @@
     gap: 14px;
   }
   .ts-grid.single { grid-template-columns: 1fr; }
+  .ts-map-split {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .ts-map-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ts-map-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    min-height: 32px;
+  }
+  .ts-map-head strong {
+    font-size: 0.96rem;
+    color: #0b3559;
+  }
+  .ts-map-plot { width: 100%; height: 470px; cursor: pointer; }
+  .mode-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: #0f4c81;
+    color: #ffffff;
+  }
   .ts-card {
     background: #ffffff;
     border: 1px solid var(--border);
@@ -401,6 +448,7 @@
   }
   @media (max-width: 1024px) {
     .grid, .ts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ts-map-split { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
     .grid, .ts-grid { grid-template-columns: 1fr; }
@@ -533,6 +581,13 @@
       </select>
     </div>
     <div class="ctrl-group">
+      <label>View Mode</label>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="ts-mode-map" type="button">Map View</button>
+        <button class="mode-btn" id="ts-mode-subplots" type="button">Subplots</button>
+      </div>
+    </div>
+    <div class="ctrl-group hidden" id="ts-region-group">
       <label for="ts-region">Region</label>
       <select id="ts-region">
         <option value="all">All 13 Regions</option>
@@ -557,7 +612,8 @@
     </div>
   </section>
   <main>
-    <div class="ts-grid" id="ts-grid"></div>
+    <div id="ts-map-view" class="ts-map-split"></div>
+    <div class="ts-grid hidden" id="ts-grid"></div>
   </main>
 </div>
 
@@ -568,7 +624,7 @@
 
 <script>
 const MANIFEST = {
-  "generated_utc": "2026-12-16 05:45 UTC",
+  "generated_utc": "2026-12-16 06:09 UTC",
   "ics": [
     {
       "id": "IC09122026",
@@ -1227,16 +1283,27 @@ function drawSlotContent(slot) {
 const tsIC = document.getElementById("ts-ic");
 const tsVar = document.getElementById("ts-var");
 const tsRegion = document.getElementById("ts-region");
+const tsRegionGroup = document.getElementById("ts-region-group");
+const tsMapView = document.getElementById("ts-map-view");
 const tsGrid = document.getElementById("ts-grid");
+const tsModeMapBtn = document.getElementById("ts-mode-map");
+const tsModeSubBtn = document.getElementById("ts-mode-subplots");
 const tsSeriesBtn = document.getElementById("ts-series-btn");
 const tsSeriesMenu = document.getElementById("ts-series-menu");
 const tsSeriesLabel = document.getElementById("ts-series-label");
 const tsCache = {};
+let regionsMapData = null;
+let tsMode = "map";
+let selectedMapRegion = null;
 const PHYS_COLORS = {
   nsasfer: "#8ecae6", nsasfer_sc: "#f4a261", nsaszc: "#90be6d",
   nsaszc_sc: "#c77dff", sasfer: "#f28482", saszc: "#4ecdc4"
 };
 const MEM_DASH = { c00: "dot", p01: "dash", p20: "longdash" };
+const REG_PALETTE = [
+  "#1f77b4", "#aec7e8", "#ff7f0e", "#ffbb78", "#2ca02c", "#98df8a",
+  "#d62728", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf", "#9edae5"
+];
 
 function getSelectedSeries() {
   return new Set(Array.from(tsSeriesMenu.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value));
@@ -1247,6 +1314,145 @@ function updateSeriesLabel() {
   if (s.size === 4) tsSeriesLabel.textContent = "All Series Selected";
   else if (s.size === 0) tsSeriesLabel.textContent = "No Series Selected";
   else tsSeriesLabel.textContent = `${s.size} Series Selected`;
+}
+
+function buildTracesForRegion(data, vdata, ri, selected, showLegend) {
+  const traces = [];
+  if (selected.has("members")) {
+    vdata.members.forEach((m, mi) => {
+      traces.push({
+        x: data.dates,
+        y: m.values[ri],
+        name: m.id,
+        legendgroup: "members",
+        mode: "lines",
+        line: { color: PHYS_COLORS[m.phys] || "#94a3b8", width: 1.1, dash: MEM_DASH[m.mem] || "solid" },
+        opacity: 0.78,
+        showlegend: showLegend && mi < 18,
+      });
+    });
+  }
+  if (selected.has("clim")) {
+    traces.push({
+      x: data.dates,
+      y: vdata.climatology[ri],
+      name: "2026 Climatology",
+      mode: "lines",
+      line: { color: "#1f77b4", width: 2.1, dash: "dashdot" },
+      showlegend: showLegend,
+    });
+  }
+  if (selected.has("mean")) {
+    traces.push({
+      x: data.dates,
+      y: vdata.ensemble_mean[ri],
+      name: "Ensemble Mean",
+      mode: "lines",
+      line: { color: "#000000", width: 2.6 },
+      showlegend: showLegend,
+    });
+  }
+  if (selected.has("cmems") && vdata.cmems) {
+    traces.push({
+      x: data.dates,
+      y: vdata.cmems[ri],
+      name: "CMEMS Forecast",
+      mode: "lines",
+      line: { color: "#d62728", width: 2.3 },
+      showlegend: showLegend,
+    });
+  }
+  return traces;
+}
+
+function drawRegionMap(divId, mapData) {
+  const nReg = mapData.region_names.length;
+  const colorscale = [];
+  for (let i = 0; i < nReg; i++) {
+    const c = REG_PALETTE[i % REG_PALETTE.length];
+    colorscale.push([i / nReg, c], [(i + 1) / nReg, c]);
+  }
+  const textGrid = mapData.z.map(row =>
+    row.map(v => (v === null ? "" : `${mapData.region_names[v]} — click to view time series`))
+  );
+  const traces = [
+    {
+      type: "heatmap",
+      x: mapData.lon,
+      y: mapData.lat,
+      z: mapData.z,
+      zmin: -0.5,
+      zmax: nReg - 0.5,
+      colorscale: colorscale,
+      showscale: false,
+      text: textGrid,
+      hovertemplate: "%{text}<extra></extra>",
+    },
+    {
+      type: "scatter",
+      mode: "lines",
+      x: mapData.coast_x,
+      y: mapData.coast_y,
+      line: { color: "#334155", width: 0.9 },
+      hoverinfo: "skip",
+      showlegend: false,
+    },
+    {
+      type: "scatter",
+      mode: "text",
+      x: mapData.labels.map(l => l.lon),
+      y: mapData.labels.map(l => l.lat),
+      text: mapData.labels.map(l => `<b>${l.name}</b>`),
+      customdata: mapData.labels.map(l => l.idx),
+      textfont: { size: 12, color: "#0f172a" },
+      hovertemplate: "%{text} — click to view<extra></extra>",
+      showlegend: false,
+    },
+  ];
+  const layout = {
+    margin: { l: 42, r: 14, t: 10, b: 34 },
+    xaxis: {
+      range: [-100, 260],
+      tickvals: [-60, 0, 60, 120, 180, 240],
+      ticktext: ["60°W", "0°", "60°E", "120°E", "180°", "120°W"],
+      gridcolor: "#e2e8f0",
+      zeroline: false,
+    },
+    yaxis: {
+      range: [-80, 88],
+      tickvals: [-60, -30, 0, 30, 60],
+      ticktext: ["60°S", "30°S", "0°", "30°N", "60°N"],
+      gridcolor: "#e2e8f0",
+      zeroline: false,
+    },
+    paper_bgcolor: "#ffffff",
+    plot_bgcolor: "#e5e7eb",
+  };
+  Plotly.newPlot(divId, traces, layout, { responsive: true, displayModeBar: false });
+  document.getElementById(divId).on("plotly_click", ev => {
+    if (!ev || !ev.points || !ev.points.length) return;
+    const pt = ev.points[0];
+    let regIdx = null;
+    if (pt.customdata !== undefined && pt.customdata !== null) {
+      regIdx = Number(pt.customdata);
+    } else if (pt.z !== undefined && pt.z !== null) {
+      regIdx = Math.round(Number(pt.z));
+    }
+    if (regIdx !== null && regIdx >= 0 && regIdx < nReg) {
+      selectedMapRegion = regIdx;
+      renderTS();
+    }
+  });
+}
+
+function setTSMode(mode) {
+  tsMode = mode;
+  tsModeMapBtn.classList.toggle("active", mode === "map");
+  tsModeSubBtn.classList.toggle("active", mode === "subplots");
+  tsRegionGroup.classList.toggle("hidden", mode !== "subplots");
+  tsMapView.classList.toggle("hidden", mode !== "map");
+  tsGrid.classList.toggle("hidden", mode !== "subplots");
+  renderTS();
 }
 
 function ensurePlotly() {
@@ -1263,10 +1469,10 @@ function ensurePlotly() {
 async function renderTS() {
   const icObj = MANIFEST.ics.find(x => x.id === tsIC.value) || MANIFEST.ics.find(x => x.ts_json);
   if (!icObj || !icObj.ts_json) {
-    tsGrid.innerHTML = '<div class="empty">No interactive time-series JSON found yet. Run export_timeseries_json.py on HPC.</div>';
+    tsMapView.innerHTML = '<div class="empty">No interactive time-series JSON found yet. Run export_timeseries_json.py on HPC.</div>';
+    tsGrid.innerHTML = tsMapView.innerHTML;
     return;
   }
-  tsGrid.innerHTML = '<div class="empty">Loading interactive time series...</div>';
   await ensurePlotly();
   if (!tsCache[icObj.id]) {
     const resp = await fetch(icObj.ts_json);
@@ -1285,59 +1491,74 @@ async function renderTS() {
   const vkey = tsVar.value;
   const vdata = data.variables[vkey];
   if (!vdata) {
-    tsGrid.innerHTML = '<div class="empty">Variable not found in time-series JSON.</div>';
+    tsMapView.innerHTML = '<div class="empty">Variable not found in time-series JSON.</div>';
+    tsGrid.innerHTML = tsMapView.innerHTML;
     return;
   }
 
   const selected = getSelectedSeries();
+
+  if (tsMode === "map") {
+    if (!regionsMapData) {
+      const mResp = await fetch("assets/regions_map.json");
+      regionsMapData = await mResp.json();
+    }
+    const globIdx = data.regions.length - 1;
+    const leftHead = selectedMapRegion === null
+      ? `<strong>Ocean Regions Map (Click any region)</strong>`
+      : `<strong>${data.regions[selectedMapRegion]} &mdash; ${vdata.label}</strong><button class="btn-secondary" style="padding:5px 12px; min-width:auto; font-size:0.82rem;" id="btn-back-map" type="button">&larr; Back to Global Map</button>`;
+
+    tsMapView.innerHTML = `
+      <div class="ts-map-card">
+        <div class="ts-map-head">${leftHead}</div>
+        <div class="ts-map-plot" id="ts-left-plot"></div>
+      </div>
+      <div class="ts-map-card">
+        <div class="ts-map-head"><strong>Global Ocean &mdash; ${vdata.label}</strong></div>
+        <div class="ts-map-plot" id="ts-right-plot"></div>
+      </div>
+    `;
+
+    if (selectedMapRegion === null) {
+      drawRegionMap("ts-left-plot", regionsMapData);
+    } else {
+      document.getElementById("btn-back-map").addEventListener("click", () => {
+        selectedMapRegion = null;
+        renderTS();
+      });
+      const leftTraces = buildTracesForRegion(data, vdata, selectedMapRegion, selected, true);
+      Plotly.newPlot("ts-left-plot", leftTraces, {
+        margin: { l: 55, r: 16, t: 18, b: 40 },
+        yaxis: { title: { text: vdata.unit, font: { size: 11 } }, gridcolor: "#e2e8f0" },
+        xaxis: { gridcolor: "#e2e8f0", tickangle: -20, nticks: 7 },
+        showlegend: true,
+        legend: { orientation: "h", y: -0.22 },
+        paper_bgcolor: "#ffffff",
+        plot_bgcolor: "#ffffff",
+        hovermode: "x unified",
+      }, { responsive: true });
+    }
+
+    const rightTraces = buildTracesForRegion(data, vdata, globIdx, selected, true);
+    Plotly.newPlot("ts-right-plot", rightTraces, {
+      margin: { l: 55, r: 16, t: 18, b: 40 },
+      yaxis: { title: { text: vdata.unit, font: { size: 11 } }, gridcolor: "#e2e8f0" },
+      xaxis: { gridcolor: "#e2e8f0", tickangle: -20, nticks: 7 },
+      showlegend: true,
+      legend: { orientation: "h", y: -0.22 },
+      paper_bgcolor: "#ffffff",
+      plot_bgcolor: "#ffffff",
+      hovermode: "x unified",
+    }, { responsive: true });
+    return;
+  }
+
   const regIndices = tsRegion.value === "all" ? data.regions.map((_, i) => i) : [parseInt(tsRegion.value, 10)];
   tsGrid.classList.toggle("single", regIndices.length === 1);
-
   tsGrid.innerHTML = regIndices.map(ri => `<div class="ts-card"><div class="ts-plot" id="ts-plot-${ri}"></div></div>`).join("");
 
   regIndices.forEach(ri => {
-    const traces = [];
-    if (selected.has("members")) {
-      vdata.members.forEach((m, mi) => {
-        traces.push({
-          x: data.dates,
-          y: m.values[ri],
-          name: m.id,
-          legendgroup: "members",
-          mode: "lines",
-          line: { color: PHYS_COLORS[m.phys] || "#94a3b8", width: 1.1, dash: MEM_DASH[m.mem] || "solid" },
-          opacity: 0.78,
-          showlegend: regIndices.length === 1 && mi < 18,
-        });
-      });
-    }
-    if (selected.has("clim")) {
-      traces.push({
-        x: data.dates,
-        y: vdata.climatology[ri],
-        name: "2026 Climatology",
-        mode: "lines",
-        line: { color: "#1f77b4", width: 2.1, dash: "dashdot" },
-      });
-    }
-    if (selected.has("mean")) {
-      traces.push({
-        x: data.dates,
-        y: vdata.ensemble_mean[ri],
-        name: "Ensemble Mean",
-        mode: "lines",
-        line: { color: "#000000", width: 2.6 },
-      });
-    }
-    if (selected.has("cmems") && vdata.cmems) {
-      traces.push({
-        x: data.dates,
-        y: vdata.cmems[ri],
-        name: "CMEMS Forecast",
-        mode: "lines",
-        line: { color: "#d62728", width: 2.3 },
-      });
-    }
+    const traces = buildTracesForRegion(data, vdata, ri, selected, regIndices.length === 1);
     const layout = {
       title: { text: data.regions[ri], font: { size: 13 } },
       margin: { l: 52, r: 16, t: 34, b: 36 },
@@ -1354,6 +1575,8 @@ async function renderTS() {
 
 [selIC, selSrc, selCat, selVar].forEach(el => el.addEventListener("change", render));
 [tsIC, tsVar, tsRegion].forEach(el => el.addEventListener("change", renderTS));
+tsModeMapBtn.addEventListener("click", () => setTSMode("map"));
+tsModeSubBtn.addEventListener("click", () => setTSMode("subplots"));
 tsSeriesBtn.addEventListener("click", e => { e.stopPropagation(); tsSeriesMenu.classList.toggle("open"); });
 document.addEventListener("click", e => { if (!tsSeriesMenu.contains(e.target) && e.target !== tsSeriesBtn) tsSeriesMenu.classList.remove("open"); });
 tsSeriesMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener("change", () => { updateSeriesLabel(); renderTS(); }));
