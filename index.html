@@ -596,7 +596,7 @@
     <div class="ctrl-group ms-wrap">
       <label>Series Selection</label>
       <button class="ms-btn" id="ts-series-btn" type="button">
-        <span id="ts-series-label">All Series Selected</span>
+        <span id="ts-series-label">Ensemble Mean &amp; Members</span>
         <span>&#9662;</span>
       </button>
       <div class="ms-menu" id="ts-series-menu">
@@ -604,10 +604,10 @@
           <button type="button" id="ts-sel-all">Select All</button>
           <button type="button" id="ts-sel-clear">Clear</button>
         </div>
-        <label class="ms-item"><input type="checkbox" value="clim" checked /> 2026 Climatology</label>
+        <label class="ms-item"><input type="checkbox" value="clim" /> 2026 Climatology</label>
         <label class="ms-item"><input type="checkbox" value="mean" checked /> Ensemble Mean</label>
         <label class="ms-item"><input type="checkbox" value="members" checked /> Ensemble Members (18)</label>
-        <label class="ms-item"><input type="checkbox" value="cmems" checked /> CMEMS Forecast</label>
+        <label class="ms-item"><input type="checkbox" value="cmems" /> CMEMS Forecast</label>
       </div>
     </div>
   </section>
@@ -624,7 +624,7 @@
 
 <script>
 const MANIFEST = {
-  "generated_utc": "2026-12-16 06:09 UTC",
+  "generated_utc": "2026-12-16 06:17 UTC",
   "ics": [
     {
       "id": "IC09122026",
@@ -1313,6 +1313,7 @@ function updateSeriesLabel() {
   const s = getSelectedSeries();
   if (s.size === 4) tsSeriesLabel.textContent = "All Series Selected";
   else if (s.size === 0) tsSeriesLabel.textContent = "No Series Selected";
+  else if (s.size === 2 && s.has("mean") && s.has("members")) tsSeriesLabel.textContent = "Ensemble Mean & Members";
   else tsSeriesLabel.textContent = `${s.size} Series Selected`;
 }
 
@@ -1526,26 +1527,24 @@ async function renderTS() {
         selectedMapRegion = null;
         renderTS();
       });
-      const leftTraces = buildTracesForRegion(data, vdata, selectedMapRegion, selected, true);
+      const leftTraces = buildTracesForRegion(data, vdata, selectedMapRegion, selected, false);
       Plotly.newPlot("ts-left-plot", leftTraces, {
         margin: { l: 55, r: 16, t: 18, b: 40 },
         yaxis: { title: { text: vdata.unit, font: { size: 11 } }, gridcolor: "#e2e8f0" },
         xaxis: { gridcolor: "#e2e8f0", tickangle: -20, nticks: 7 },
-        showlegend: true,
-        legend: { orientation: "h", y: -0.22 },
+        showlegend: false,
         paper_bgcolor: "#ffffff",
         plot_bgcolor: "#ffffff",
         hovermode: "x unified",
       }, { responsive: true });
     }
 
-    const rightTraces = buildTracesForRegion(data, vdata, globIdx, selected, true);
+    const rightTraces = buildTracesForRegion(data, vdata, globIdx, selected, false);
     Plotly.newPlot("ts-right-plot", rightTraces, {
       margin: { l: 55, r: 16, t: 18, b: 40 },
       yaxis: { title: { text: vdata.unit, font: { size: 11 } }, gridcolor: "#e2e8f0" },
       xaxis: { gridcolor: "#e2e8f0", tickangle: -20, nticks: 7 },
-      showlegend: true,
-      legend: { orientation: "h", y: -0.22 },
+      showlegend: false,
       paper_bgcolor: "#ffffff",
       plot_bgcolor: "#ffffff",
       hovermode: "x unified",
@@ -1558,13 +1557,13 @@ async function renderTS() {
   tsGrid.innerHTML = regIndices.map(ri => `<div class="ts-card"><div class="ts-plot" id="ts-plot-${ri}"></div></div>`).join("");
 
   regIndices.forEach(ri => {
-    const traces = buildTracesForRegion(data, vdata, ri, selected, regIndices.length === 1);
+    const traces = buildTracesForRegion(data, vdata, ri, selected, false);
     const layout = {
       title: { text: data.regions[ri], font: { size: 13 } },
       margin: { l: 52, r: 16, t: 34, b: 36 },
       yaxis: { title: { text: vdata.unit, font: { size: 11 } }, gridcolor: "#e2e8f0" },
       xaxis: { gridcolor: "#e2e8f0", tickangle: -20, nticks: 6 },
-      showlegend: regIndices.length === 1,
+      showlegend: false,
       paper_bgcolor: "#ffffff",
       plot_bgcolor: "#ffffff",
       hovermode: "x unified",
