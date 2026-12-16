@@ -99,19 +99,28 @@
     padding: 20px 24px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
   }
-  .latest-alert-label {
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: #0284c7;
-    margin-bottom: 4px;
+  .forecast-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+    text-align: center;
   }
-  .latest-alert-dates {
-    font-size: 1.25rem;
+  .forecast-status-col {
+    font-size: 1.2rem;
     font-weight: 700;
-    color: #0c4a6e;
-    margin-bottom: 16px;
+    line-height: 1.45;
+    color: #000000;
+  }
+  .forecast-status-date {
+    font-size: 1.02rem;
+    font-weight: 600;
+  }
+  .forecast-status-col.current {
+    color: #dc2626;
+  }
+  @media (max-width: 720px) {
+    .forecast-status-grid { grid-template-columns: 1fr; gap: 10px; }
   }
   .alert-actions {
     display: flex;
@@ -421,8 +430,20 @@
 
   <div class="latest-alert-wrap">
     <div class="latest-alert">
-      <div class="latest-alert-label">Latest Forecast Available:</div>
-      <div class="latest-alert-dates" id="latest-dates">&mdash;</div>
+      <div class="forecast-status-grid">
+        <div class="forecast-status-col">
+          <div>Previous Forecast</div>
+          <div class="forecast-status-date" id="prev-date">&mdash;</div>
+        </div>
+        <div class="forecast-status-col current">
+          <div>Current Forecast</div>
+          <div class="forecast-status-date" id="curr-date">&mdash;</div>
+        </div>
+        <div class="forecast-status-col">
+          <div>Next Forecast</div>
+          <div class="forecast-status-date" id="next-date">&mdash;</div>
+        </div>
+      </div>
       <div class="alert-actions">
         <button class="btn-primary" id="btn-view-forecast" type="button">View Forecast</button>
         <button class="btn-secondary" id="btn-view-compare" type="button">Custom Comparison</button>
@@ -547,12 +568,14 @@
 
 <script>
 const MANIFEST = {
-  "generated_utc": "2026-12-15 16:07 UTC",
+  "generated_utc": "2026-12-16 05:38 UTC",
   "ics": [
     {
       "id": "IC09122026",
       "label": "IC 09122026 (09 Dec 2026)",
-      "window": "09 Dec 2026 - 06 Jan 2027",
+      "full_date": "09 December 2026",
+      "next_date": "16 December 2026",
+      "prev_date": "02 December 2026",
       "ts_json": "figures/IC09122026/timeseries_data.json",
       "items": [
         {
@@ -664,7 +687,9 @@ const MANIFEST = {
     {
       "id": "IC02122026",
       "label": "IC 02122026 (02 Dec 2026)",
-      "window": "02 Dec 2026 - 30 Dec 2026",
+      "full_date": "02 December 2026",
+      "next_date": "09 December 2026",
+      "prev_date": "25 November 2026",
       "ts_json": "figures/IC02122026/timeseries_data.json",
       "items": [
         {
@@ -776,7 +801,9 @@ const MANIFEST = {
     {
       "id": "IC25112026",
       "label": "IC 25112026 (25 Nov 2026)",
-      "window": "25 Nov 2026 - 23 Dec 2026",
+      "full_date": "25 November 2026",
+      "next_date": "02 December 2026",
+      "prev_date": "18 November 2026",
       "ts_json": "figures/IC25112026/timeseries_data.json",
       "items": [
         {
@@ -967,7 +994,11 @@ function showView(name) {
 
 function initControls() {
   if (MANIFEST.ics.length > 0) {
-    document.getElementById("latest-dates").textContent = MANIFEST.ics[0].window;
+    const curr = MANIFEST.ics[0];
+    const prevDate = MANIFEST.ics.length > 1 ? MANIFEST.ics[1].full_date : curr.prev_date;
+    document.getElementById("prev-date").textContent = prevDate;
+    document.getElementById("curr-date").textContent = curr.full_date;
+    document.getElementById("next-date").textContent = curr.next_date;
   }
 
   MANIFEST.ics.forEach(ic => {
