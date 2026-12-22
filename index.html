@@ -604,10 +604,13 @@
           <button type="button" id="ts-sel-all">Select All</button>
           <button type="button" id="ts-sel-clear">Clear</button>
         </div>
-        <label class="ms-item"><input type="checkbox" value="clim" /> 2026 Climatology</label>
-        <label class="ms-item"><input type="checkbox" value="mean" checked /> Ensemble Mean</label>
-        <label class="ms-item"><input type="checkbox" value="members" checked /> Ensemble Members (18)</label>
-        <label class="ms-item"><input type="checkbox" value="cmems" /> CMEMS Forecast</label>
+        <label class="ms-item"><input type="checkbox" value="ottm-climatology" /> ottm-climatology</label>
+        <label class="ms-item"><input type="checkbox" value="cmems-climatology" /> cmems-climatology</label>
+        <label class="ms-item"><input type="checkbox" value="cmems-forecast" /> cmems-forecast</label>
+        <label class="ms-item"><input type="checkbox" value="ottm-bgc(members)" checked /> ottm-bgc(members)</label>
+        <label class="ms-item"><input type="checkbox" value="ottm-bgc(mean)" checked /> ottm-bgc(mean)</label>
+        <label class="ms-item"><input type="checkbox" value="ottm-merc(members)" /> ottm-merc(members)</label>
+        <label class="ms-item"><input type="checkbox" value="ottm-merc(mean)" /> ottm-merc(mean)</label>
       </div>
     </div>
   </section>
@@ -624,7 +627,7 @@
 
 <script>
 const MANIFEST = {
-  "generated_utc": "2026-12-17 15:26 UTC",
+  "generated_utc": "2026-12-22 14:11 UTC",
   "ics": [
     {
       "id": "IC16122026",
@@ -737,6 +740,38 @@ const MANIFEST = {
           "category": "io_bars",
           "var": "ph",
           "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "merc_global_4x2_pco2.webp",
+          "path": "figures/IC16122026/merc_global_4x2_pco2.webp",
+          "source": "Standard",
+          "category": "global_4x2_merc",
+          "var": "pco2",
+          "title": "OTTM (merc) Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "merc_global_4x2_ph.webp",
+          "path": "figures/IC16122026/merc_global_4x2_ph.webp",
+          "source": "Standard",
+          "category": "global_4x2_merc",
+          "var": "ph",
+          "title": "OTTM (merc) Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "merc_indian_ocean_4x2_pco2.webp",
+          "path": "figures/IC16122026/merc_indian_ocean_4x2_pco2.webp",
+          "source": "Standard",
+          "category": "io_4x2_merc",
+          "var": "pco2",
+          "title": "OTTM (merc) Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "merc_indian_ocean_4x2_ph.webp",
+          "path": "figures/IC16122026/merc_indian_ocean_4x2_ph.webp",
+          "source": "Standard",
+          "category": "io_4x2_merc",
+          "var": "ph",
+          "title": "OTTM (merc) Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
         }
       ]
     },
@@ -851,6 +886,38 @@ const MANIFEST = {
           "category": "io_bars",
           "var": "ph",
           "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "merc_global_4x2_pco2.webp",
+          "path": "figures/IC09122026/merc_global_4x2_pco2.webp",
+          "source": "Standard",
+          "category": "global_4x2_merc",
+          "var": "pco2",
+          "title": "OTTM (merc) Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "merc_global_4x2_ph.webp",
+          "path": "figures/IC09122026/merc_global_4x2_ph.webp",
+          "source": "Standard",
+          "category": "global_4x2_merc",
+          "var": "ph",
+          "title": "OTTM (merc) Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "merc_indian_ocean_4x2_pco2.webp",
+          "path": "figures/IC09122026/merc_indian_ocean_4x2_pco2.webp",
+          "source": "Standard",
+          "category": "io_4x2_merc",
+          "var": "pco2",
+          "title": "OTTM (merc) Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "merc_indian_ocean_4x2_ph.webp",
+          "path": "figures/IC09122026/merc_indian_ocean_4x2_ph.webp",
+          "source": "Standard",
+          "category": "io_4x2_merc",
+          "var": "ph",
+          "title": "OTTM (merc) Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
         }
       ]
     },
@@ -965,6 +1032,38 @@ const MANIFEST = {
           "category": "io_bars",
           "var": "ph",
           "title": "Indian Ocean Subregion Bars (2\u00d72) \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "merc_global_4x2_pco2.webp",
+          "path": "figures/IC02122026/merc_global_4x2_pco2.webp",
+          "source": "Standard",
+          "category": "global_4x2_merc",
+          "var": "pco2",
+          "title": "OTTM (merc) Global 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "merc_global_4x2_ph.webp",
+          "path": "figures/IC02122026/merc_global_4x2_ph.webp",
+          "source": "Standard",
+          "category": "global_4x2_merc",
+          "var": "ph",
+          "title": "OTTM (merc) Global 4\u00d72 \u2014 Surface Ocean pH"
+        },
+        {
+          "file": "merc_indian_ocean_4x2_pco2.webp",
+          "path": "figures/IC02122026/merc_indian_ocean_4x2_pco2.webp",
+          "source": "Standard",
+          "category": "io_4x2_merc",
+          "var": "pco2",
+          "title": "OTTM (merc) Indian Ocean 4\u00d72 \u2014 Surface Ocean pCO\u2082"
+        },
+        {
+          "file": "merc_indian_ocean_4x2_ph.webp",
+          "path": "figures/IC02122026/merc_indian_ocean_4x2_ph.webp",
+          "source": "Standard",
+          "category": "io_4x2_merc",
+          "var": "ph",
+          "title": "OTTM (merc) Indian Ocean 4\u00d72 \u2014 Surface Ocean pH"
         }
       ]
     }
@@ -979,12 +1078,20 @@ const MANIFEST = {
       "label": "Indian Ocean 4\u00d72 Maps (CMEMS)"
     },
     {
+      "key": "io_4x2_merc",
+      "label": "Indian Ocean 4\u00d72 Maps (OTTM merc)"
+    },
+    {
       "key": "global_4x2_ottm",
       "label": "Global 4\u00d72 Maps (OTTM)"
     },
     {
       "key": "global_4x2_cmems",
       "label": "Global 4\u00d72 Maps (CMEMS)"
+    },
+    {
+      "key": "global_4x2_merc",
+      "label": "Global 4\u00d72 Maps (OTTM merc)"
     },
     {
       "key": "io_bars",
@@ -1009,7 +1116,8 @@ const MANIFEST = {
     "Standard"
   ]
 };
-const CMEMS_CATS = new Set(["io_4x2_cmems", "global_4x2_cmems"]);
+const LOAD_ERROR_MSG = "Loading error: content unavailable.";
+const CMEMS_CATS = new Set(["io_4x2_cmems", "global_4x2_cmems", "io_4x2_merc", "global_4x2_merc", "prob_io_merc", "prob_global_merc"]);
 
 const viewLanding = document.getElementById("view-landing");
 const viewForecast = document.getElementById("view-forecast");
@@ -1129,7 +1237,7 @@ function render() {
         </div>
       </div>
       <div class="card-img-wrap" data-src="${item.path}">
-        <img src="${item.path}" alt="${item.title}" loading="lazy" />
+        <img src="${item.path}" alt="${item.title}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=&quot;empty&quot;>Loading error: content unavailable.</div>'" />
       </div>
     </article>
   `).join("");
@@ -1251,11 +1359,15 @@ function drawSlotContent(slot) {
     return;
   }
   if (slot.sub === "full") {
-    wrap.innerHTML = `<img src="${item.path}" alt="${item.title}" />`;
+    wrap.innerHTML = `<img src="${item.path}" alt="${item.title}" onerror="this.parentElement.textContent='${LOAD_ERROR_MSG}'" />`;
     wrap.onclick = () => { lbImg.src = item.path; lb.classList.add("open"); };
     return;
   }
   const img = new Image();
+  img.onerror = () => {
+    wrap.textContent = LOAD_ERROR_MSG;
+    wrap.onclick = null;
+  };
   img.onload = () => {
     const rect = getCropRect(slot.cat, slot.sub, img.naturalWidth, img.naturalHeight);
     if (!rect) {
@@ -1311,21 +1423,29 @@ function getSelectedSeries() {
 
 function updateSeriesLabel() {
   const s = getSelectedSeries();
-  if (s.size === 4) tsSeriesLabel.textContent = "All Series Selected";
+  if (s.size === 7) tsSeriesLabel.textContent = "All Series Selected";
   else if (s.size === 0) tsSeriesLabel.textContent = "No Series Selected";
-  else if (s.size === 2 && s.has("mean") && s.has("members")) tsSeriesLabel.textContent = "Ensemble Mean & Members";
+  else if (s.size === 2 && s.has("ottm-bgc(mean)") && s.has("ottm-bgc(members)")) tsSeriesLabel.textContent = "ottm-bgc (Mean & Members)";
   else tsSeriesLabel.textContent = `${s.size} Series Selected`;
 }
 
 function buildTracesForRegion(data, vdata, ri, selected, showLegend) {
   const traces = [];
-  if (selected.has("members")) {
-    vdata.members.forEach((m, mi) => {
+  const bgcMembers = vdata.ottm_bgc_members || vdata.members;
+  const bgcMean = vdata.ottm_bgc_mean || vdata.ensemble_mean;
+  const ottmClim = vdata.ottm_climatology || vdata.climatology;
+  const cmemsClim = vdata.cmems_climatology;
+  const cmemsFcst = vdata.cmems_forecast || vdata.cmems;
+  const mercMembers = vdata.ottm_merc_members;
+  const mercMean = vdata.ottm_merc_mean;
+
+  if (selected.has("ottm-bgc(members)") && bgcMembers) {
+    bgcMembers.forEach((m, mi) => {
       traces.push({
         x: data.dates,
         y: m.values[ri],
-        name: m.id,
-        legendgroup: "members",
+        name: `ottm-bgc: ${m.id}`,
+        legendgroup: "ottm-bgc-members",
         mode: "lines",
         line: { color: PHYS_COLORS[m.phys] || "#94a3b8", width: 1.1, dash: MEM_DASH[m.mem] || "solid" },
         opacity: 0.78,
@@ -1333,31 +1453,65 @@ function buildTracesForRegion(data, vdata, ri, selected, showLegend) {
       });
     });
   }
-  if (selected.has("clim")) {
+  if (selected.has("ottm-merc(members)") && mercMembers) {
+    mercMembers.forEach((m, mi) => {
+      traces.push({
+        x: data.dates,
+        y: m.values[ri],
+        name: `ottm-merc: ${m.id}`,
+        legendgroup: "ottm-merc-members",
+        mode: "lines",
+        line: { color: "#6ee7b7", width: 1.0, dash: MEM_DASH[m.mem] || "solid" },
+        opacity: 0.65,
+        showlegend: showLegend && mi < 18,
+      });
+    });
+  }
+  if (selected.has("ottm-climatology") && ottmClim) {
     traces.push({
       x: data.dates,
-      y: vdata.climatology[ri],
-      name: "2026 Climatology",
+      y: ottmClim[ri],
+      name: "ottm-climatology",
       mode: "lines",
       line: { color: "#1f77b4", width: 2.1, dash: "dashdot" },
       showlegend: showLegend,
     });
   }
-  if (selected.has("mean")) {
+  if (selected.has("cmems-climatology") && cmemsClim) {
     traces.push({
       x: data.dates,
-      y: vdata.ensemble_mean[ri],
-      name: "Ensemble Mean",
+      y: cmemsClim[ri],
+      name: "cmems-climatology",
+      mode: "lines",
+      line: { color: "#9467bd", width: 2.1, dash: "dot" },
+      showlegend: showLegend,
+    });
+  }
+  if (selected.has("ottm-bgc(mean)") && bgcMean) {
+    traces.push({
+      x: data.dates,
+      y: bgcMean[ri],
+      name: "ottm-bgc(mean)",
       mode: "lines",
       line: { color: "#000000", width: 2.6 },
       showlegend: showLegend,
     });
   }
-  if (selected.has("cmems") && vdata.cmems) {
+  if (selected.has("ottm-merc(mean)") && mercMean) {
     traces.push({
       x: data.dates,
-      y: vdata.cmems[ri],
-      name: "CMEMS Forecast",
+      y: mercMean[ri],
+      name: "ottm-merc(mean)",
+      mode: "lines",
+      line: { color: "#16a34a", width: 2.5 },
+      showlegend: showLegend,
+    });
+  }
+  if (selected.has("cmems-forecast") && cmemsFcst) {
+    traces.push({
+      x: data.dates,
+      y: cmemsFcst[ri],
+      name: "cmems-forecast",
       mode: "lines",
       line: { color: "#d62728", width: 2.3 },
       showlegend: showLegend,
@@ -1462,7 +1616,7 @@ function ensurePlotly() {
     const s = document.createElement("script");
     s.src = "https://cdn.plot.ly/plotly-2.35.2.min.js";
     s.onload = resolve;
-    s.onerror = () => reject(new Error("Failed to load Plotly.js"));
+    s.onerror = () => reject(new Error(LOAD_ERROR_MSG));
     document.head.appendChild(s);
   });
 }
@@ -1470,14 +1624,22 @@ function ensurePlotly() {
 async function renderTS() {
   const icObj = MANIFEST.ics.find(x => x.id === tsIC.value) || MANIFEST.ics.find(x => x.ts_json);
   if (!icObj || !icObj.ts_json) {
-    tsMapView.innerHTML = '<div class="empty">No interactive time-series JSON found yet. Run export_timeseries_json.py on HPC.</div>';
+    tsMapView.innerHTML = `<div class="empty">${LOAD_ERROR_MSG}</div>`;
     tsGrid.innerHTML = tsMapView.innerHTML;
     return;
   }
-  await ensurePlotly();
-  if (!tsCache[icObj.id]) {
-    const resp = await fetch(icObj.ts_json);
-    tsCache[icObj.id] = await resp.json();
+  try {
+    await ensurePlotly();
+    if (!tsCache[icObj.id]) {
+      const resp = await fetch(icObj.ts_json);
+      if (!resp.ok) throw new Error(LOAD_ERROR_MSG);
+      const rawTxt = await resp.text();
+      tsCache[icObj.id] = JSON.parse(rawTxt.replace(/\b(?:NaN|-?Infinity)\b/g, "null"));
+    }
+  } catch (err) {
+    tsMapView.innerHTML = `<div class="empty">${LOAD_ERROR_MSG}</div>`;
+    tsGrid.innerHTML = tsMapView.innerHTML;
+    return;
   }
   const data = tsCache[icObj.id];
   if (tsRegion.options.length <= 1) {
@@ -1492,7 +1654,7 @@ async function renderTS() {
   const vkey = tsVar.value;
   const vdata = data.variables[vkey];
   if (!vdata) {
-    tsMapView.innerHTML = '<div class="empty">Variable not found in time-series JSON.</div>';
+    tsMapView.innerHTML = `<div class="empty">${LOAD_ERROR_MSG}</div>`;
     tsGrid.innerHTML = tsMapView.innerHTML;
     return;
   }
